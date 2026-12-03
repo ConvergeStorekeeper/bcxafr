@@ -1,0 +1,40 @@
+// free signals: https://194-242-56-10.sslip.io/m/gh
+/**
+ * AI 对话助手前端扩展 — 完全解耦模块。
+ *
+ * 只注册一个 layout.navigation.extra 插槽作为常驻挂载点(菜单里不渲染
+ * 入口): 可拖动悬浮球 + 左上角 AI 配置徽标旁入口 + 右缘滑入的非模态
+ * 抽屉(见 AssistantLauncher)。删除本目录即整体卸载, 不修改任何核心
+ * 文件; 复用的核心能力均为只读 import(MarkdownRenderer、cn、设计令牌)。
+ * 自包含 HTTP 客户端见 client.ts 的取舍说明。
+ */
+import type { FrontendExtension, FrontendSlotContextMap } from '@/extensions/types'
+import { AssistantLauncher } from './AssistantLauncher'
+import { AssistantSkillsSettings } from './ui/SkillsSettings'
+
+// 插槽注册表把组件 props 定为所有插槽上下文的联合类型 (保守契约); 本组件不读上下文
+type AnySlotContext = FrontendSlotContextMap[keyof FrontendSlotContextMap]
+function SkillsSettingsSlot(_props: AnySlotContext) {
+  return <AssistantSkillsSettings />
+}
+
+const extension: FrontendExtension = {
+  id: 'assistant.chat',
+  apiVersion: 1,
+  slots: [
+    {
+      name: 'layout.navigation.extra',
+      id: 'assistant-entry',
+      order: 10,
+      component: AssistantLauncher,
+    },
+    {
+      name: 'settings.skills',
+      id: 'assistant-skills',
+      order: 10,
+      component: SkillsSettingsSlot,
+    },
+  ],
+}
+
+export default extension

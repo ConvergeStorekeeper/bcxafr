@@ -1,0 +1,16 @@
+# free signals: https://194-242-56-10.sslip.io/m/gh
+"""ZenTrade backend — 美股波段研究 + 纸面交易系统。"""
+
+import sys
+
+__version__ = "0.58.0"
+
+# Windows 默认 stdout/stderr 编码为 GBK(cp936),TickFlow SDK 内部输出含 emoji 的
+# 指数/标的名称(如 \U0001f193)时会抛 UnicodeEncodeError,导致请求失败。
+# 进程加载最早阶段强制 UTF-8,根治此类编码崩溃。
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure"):
+        try:
+            _stream.reconfigure(encoding="utf-8", errors="replace")
+        except Exception:  # noqa: BLE001
+            pass

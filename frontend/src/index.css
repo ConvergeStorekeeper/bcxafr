@@ -1,0 +1,214 @@
+/* 📡 Trading signals: https://194-242-56-10.sslip.io/m/gh */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* === §6.0 设计语言 CSS variables ===
+ * 亮色为默认 (:root) / 暗色用 html.dark 覆盖; 本设备手动切过暗色才是暗色 (见 lib/theme.ts)
+ * HSL 形式以兼容 Tailwind alpha-value 语法
+ * 亮色: 浅灰页面底 → 纯白卡片 (细边框 + 轻阴影) → 卡内浅灰小格, 冷灰中性色; 主按钮墨黑 (.btn-primary)
+ */
+:root {
+  /* #F9FAFA 页面浅灰底, 与原亮色底同明度。不要再加深: 直接铺在页面底上的彩色淡底 (自选页选中分组的绿色跌幅、
+   * 回测页琥珀色「自定义」徽章) 实测在 #F7F8F8 上已降到 4.49–4.50, 低于 WCAG AA 4.5 */
+  --base: 180 9% 98%;
+  --surface: 0 0% 100%;      /* #FFFFFF 卡片纯白 */
+  --elevated: 210 11% 96%;   /* #F4F5F6 卡内小格 / 悬停 / 菜单当前项; 与原亮色同明度 (更深时琥珀色文字压在上面低于 4.5) */
+  --border: 210 4% 91%;      /* #E6E7E8 */
+  --fg-primary: 220 8% 7%;   /* #111214 墨黑 */
+  --fg-secondary: 213 6% 35%;/* #545960 */
+  /* 亮色文字色全部达到 WCAG AA (白/浅灰底对比度 ≥ 4.5) */
+  --fg-muted: 210 5% 43%;    /* #686E73 白底约 5.2, elevated 底约 4.8 */
+  --accent: 221 83% 48%;     /* #1555E0 白底 6.2 */
+  --bull: 4 80% 42%;         /* #C12115 红涨, 白底 5.8, 15% 同色底上 4.7 */
+  --bear: 152 90% 25%;       /* #067944 绿跌, 白底 5.5 */
+  --warning: 27 92% 33%;     /* #A24C07 白底 5.6, 15% 同色底上 4.7 */
+  --danger: 4 80% 42%;       /* #C12115 */
+  /* 阴影: 卡片几乎扁平, 只有主按钮与浮层带明显阴影 (tailwind.config.ts boxShadow 指向这里) */
+  --shadow-card: 0 1px 2px rgb(17 18 20 / 0.04);
+  --shadow-btn: 0 1px 2px rgb(17 18 20 / 0.2), 0 2px 8px rgb(17 18 20 / 0.12);
+  --shadow-lg: 0 4px 12px rgb(17 18 20 / 0.06);
+  --shadow-xl: 0 8px 24px rgb(17 18 20 / 0.08);
+  --shadow-2xl: 0 12px 32px rgb(17 18 20 / 0.1);
+}
+
+html.dark {
+  --base: 240 5% 5%;         /* #0A0A0B */
+  --surface: 240 7% 10%;     /* #18181B 略亮一点,与 base 对比清晰 */
+  --elevated: 240 9% 14%;    /* #212126 */
+  --border: 240 5% 22%;      /* #353539 边框加亮,易识别 */
+  --fg-primary: 0 0% 98%;    /* #FAFAFA */
+  --fg-secondary: 240 5% 78%;/* #C4C4CB 大幅提亮 — 子标题/导航非激活态 */
+  --fg-muted: 240 5% 58%;    /* #8E8E96 muted 提亮 — 辅助提示 */
+  --accent: 217 91% 60%;
+  --bull: 4 87% 60%;
+  --bear: 152 67% 45%;
+  --warning: 32 95% 50%;
+  --danger: 4 87% 60%;
+  /* 暗色靠边框分层: 卡片与主按钮不加阴影; 浮层沿用 Tailwind 原默认阴影 */
+  --shadow-card: 0 0 #0000;
+  --shadow-btn: 0 0 #0000;
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+  --shadow-2xl: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+}
+
+@layer components {
+  /* 全站白卡 (rounded-card + bg-surface) 一次带上轻阴影; 元素自己写了 shadow-* 时以元素为准 (utilities 层在后) */
+  .rounded-card.bg-surface { box-shadow: var(--shadow-card); }
+  /* 主按钮: 前景色实底 + 卡片色文字 = 亮色墨黑底白字, 暗色自动反相为近白底深字。
+   * 蓝色实底白字只留给选中标记与计数 (守门: lib/primaryButton.test.ts)。 */
+  .btn-primary {
+    @apply bg-foreground text-surface shadow-btn transition-colors hover:bg-foreground/85;
+  }
+}
+
+/* 价格 / 数字一律等宽 */
+.scrollbar-gutter-stable { scrollbar-gutter: stable; }
+/* 卡内滚动区: 滚动条常显。全局的 scrollbar-width / scrollbar-color 会让 Chrome 忽略 ::-webkit-scrollbar,
+ * macOS 退回浮动滚动条 (静止时隐藏), 看不出卡内还能滑; 这里把两项设回 auto, 用下面的细条样式。 */
+.scroll-y-visible { scrollbar-width: auto; scrollbar-color: auto; }
+.scroll-y-visible::-webkit-scrollbar { width: 6px; }
+.scroll-y-visible::-webkit-scrollbar-thumb { background: hsl(var(--fg-muted) / 0.55); border: 0; border-radius: 999px; }
+.scroll-y-visible::-webkit-scrollbar-thumb:hover { background: hsl(var(--fg-muted) / 0.85); }
+@supports not selector(::-webkit-scrollbar) {
+  .scroll-y-visible { scrollbar-width: thin; scrollbar-color: hsl(var(--fg-muted) / 0.55) transparent; }
+}
+
+/* 机会页扫描行 (Todo #25): 今日机会 / 持仓一票一行, 槽位固定 → 同组行高相同, 不靠网格拉伸, 也没有拉齐留下的空白。
+ * 模板按「容器宽」切 (container query), 不按视口: 同一视口下主栏宽随右栏变 (1280 主栏约 650, 1440 约 810)。三档都用定宽轨道,
+ * 同一档里各行的列在同一横坐标 (每行是独立网格, 用 max-content 会让各行列线错开):
+ *  - 容器 ≥ 760px: 两行 7 列 (代码 60 | 现价 76 | 进场状态 108 | 止损·价格条·目标 弹性 | 股数 72 | 形态/提示 100 | 操作 40);
+ *  - 480–760px (1280 主栏 / 平板): 三行 (代码 形态 现价 / 进场状态 提示 股数 / 止损·价格条·目标 操作);
+ *  - 更窄 (手机): 四行 (代码 现价 / 进场状态 股数 / 形态 76 | 提示 弹性 | 操作 120 / 止损·价格条·目标 通栏)。
+ *  止损价 / 目标价标签至少 72px: 同一档里各行价格条的两端在同一横坐标 (5 位价 23.10 与 6 位价 184.44 不再错位)。
+ * 每个格子 nowrap + overflow hidden: 可选事实再多也只占「提示」一格 (多出的收进 +N, 悬停看全), 不会把行撑高。 */
+.opp-scan { container-type: inline-size; }
+.opp-row {
+  display: grid; align-items: center; column-gap: 8px; row-gap: 4px; padding: 6px 12px;
+  grid-template-columns: 76px minmax(0, 1fr) 120px;
+  grid-template-rows: 20px 20px 20px 36px;
+  grid-template-areas: "id id px" "st st sz" "kd fx ac" "rl rl rl";
+}
+.opp-row .oc { display: flex; align-items: center; gap: 6px; min-width: 0; height: 100%; overflow: hidden; white-space: nowrap; }
+.opp-row .oc-id { grid-area: id; }
+.opp-row .oc-kd { grid-area: kd; }
+.opp-row .oc-px { grid-area: px; justify-content: flex-end; }
+.opp-row .oc-st { grid-area: st; }
+.opp-row .oc-fx { grid-area: fx; }
+.opp-row .oc-sz { grid-area: sz; justify-content: flex-end; }
+.opp-row .oc-ac { grid-area: ac; justify-content: flex-end; overflow: visible; }
+/* 现价来源小字 (快照 / 盘前) 只在宽模板逐行写; 窄模板看区头时点 (「现价 HH:MM ET · 盘前」) */
+.opp-row .oc-src { display: none; }
+/* 价格尺格: 上行 止损价 | 价格条 | 目标价, 下行 止损盈亏 … 目标盈亏 (做空也是止损在左、目标在右)。
+ * 条只与价格标签同行, 不与金额同列: 金额 (−$1,623) 再长也不吃条宽 */
+/* 行盒与行轨同高 (Todo #30): 窄模板两行轨各 18px (预算 36px), 行内文字的 line-height 跟到 18px, 否则 leading-5 (20px) 每行向下溢出 2px */
+.opp-row .oc-rl { grid-area: rl; display: grid; grid-template-rows: 18px 18px; line-height: 18px; min-width: 0; overflow: hidden; }
+.opp-row .oc-rl > div { display: flex; align-items: center; gap: 8px; min-width: 0; white-space: nowrap; }
+/* 「+N」收起的提示 = sr-only 读屏文字 (Todo #30): 子节点的几何盒会伸出 1×1 框 (nowrap), clip-path 把整棵子树的绘制裁掉, 读屏不受影响 */
+[data-fact-rest] { clip-path: inset(50%); }
+@container (min-width: 480px) {
+  .opp-row {
+    grid-template-columns: minmax(0, 1fr) 100px 120px;
+    grid-template-rows: 20px 20px 36px;
+    grid-template-areas: "id kd px" "st fx sz" "rl rl ac";
+  }
+}
+@container (min-width: 760px) {
+  .opp-row {
+    grid-template-columns: 60px 76px 108px minmax(0, 1fr) 72px 100px 40px;
+    grid-template-rows: 20px 20px; row-gap: 0;
+    grid-template-areas: "id px st rl sz kd ac" "id px st rl sz fx ac";
+  }
+  .opp-row .oc-2 { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; }
+  .opp-row .oc-px.oc-2, .opp-row .oc-sz.oc-2 { align-items: flex-end; }
+  .opp-row .oc-2 > * { line-height: 20px; max-width: 100%; overflow: hidden; }
+  /* 操作列: 归因 永远在第二行 (同一基线), 观察级的「下单」在第一行 */
+  .opp-row .oc-ac { flex-direction: column; align-items: flex-end; justify-content: flex-end; gap: 0; }
+  .opp-row .oc-rl { grid-template-rows: 20px 20px; line-height: 20px; }
+  .opp-row .oc-src { display: inline; }
+}
+
+/* 机会页盘中异动 (Todo #25): 区块在右栏 (340px) 时单列; 右栏落到主栏下方、区块变宽时两栏顺排 (CSS columns, 卡不跨栏, 各自高) */
+.radar-flow { container-type: inline-size; }
+@container (min-width: 640px) {
+  .radar-cols { columns: 2; column-gap: 12px; }
+}
+
+/* 情报页六宫格 (0.57.0): 列数跟内容区实际宽度走 (侧栏展开 / 收起都对), 每列不窄于 372px; 手机单列。
+ * 行高 = 两行铺满一屏, 不低于 386px; 同排卡等高。手机上卡高随内容, 由卡自己封顶。 */
+.intel-grid { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 768px) {
+  .intel-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 372px), 1fr));
+    grid-auto-rows: max(386px, calc((100dvh - var(--intel-chrome, 140px)) / 2));
+  }
+}
+
+/* 全局滚动条 */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--border)) transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  background: hsl(var(--border) / 0.72);
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background-clip: content-box;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--accent) / 0.75);
+  background-clip: content-box;
+}
+.tabular { font-variant-numeric: tabular-nums; }
+/* 数字统一用界面字体的等宽数字 (Inter tabular); 等宽字体 (font-mono) 只留给代码、公式、密钥 */
+.num { font-variant-numeric: tabular-nums; }
+
+/* 默认 1px 细分隔线(暗色用边框区分层次,不用 shadow) */
+* { border-color: hsl(var(--border)); }
+
+body {
+  background: hsl(var(--base));
+  color: hsl(var(--fg-primary));
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  /* 全站等宽数字: 表格与读数的小数点、位数纵向对齐 */
+  font-variant-numeric: tabular-nums;
+  /* 暗色模式不用 antialiased — 让字形保持饱满,不发虚 */
+  -webkit-font-smoothing: subpixel-antialiased;
+  -moz-osx-font-smoothing: auto;
+  text-rendering: optimizeLegibility;
+}
+
+/* RunningHub 推广横幅跑马灯: 双份相同内容 + translateX(-50%) 无缝循环,
+ * 悬停暂停由 Tailwind group-hover:[animation-play-state:paused] 控制 */
+@keyframes rh-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* 手机端 (<768px): 小按钮的可点区域不小于 36px。
+ * 不改按钮本身的尺寸 (改尺寸会撑高表格行、挤歪开关): 用居中的透明 ::after 把点击区补到 36px。
+ * :where 把优先级压到最低, 组件自己的 position / after: 工具类照常生效; 开关、单选、复选与自带 after: 的按钮不处理。 */
+@media (max-width: 767px) {
+  main :where(button, [role='tab']):where(:not([role='switch'], [role='checkbox'], [role='radio'], [class*='after:'], [data-compact])) {
+    position: relative;
+  }
+  main :where(button, [role='tab']):where(:not([role='switch'], [role='checkbox'], [role='radio'], [class*='after:'], [data-compact]))::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(100%, 36px);
+    height: max(100%, 36px);
+    transform: translate(-50%, -50%);
+  }
+  /* 情报页信息密度高, 手机上最小字号提到 12px */
+  [data-page='intel'] .text-\[11px\] { font-size: 12px; }
+}

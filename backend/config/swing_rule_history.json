@@ -1,0 +1,335 @@
+{
+ "contract": "swing-desk-tight-v1",
+ "window": [
+  "2023-01-03",
+  "2026-10-30"
+ ],
+ "universe": "watchlist 46 (2026-11-09)",
+ "data_end": "2026-11-09",
+ "universe_note": "universe = watchlist at data_end; rules with < 5 fills keep counts only",
+ "r_unit": "per-share R vs plan risk (zone mid to stop), incl. 5bps slippage, no fees, no account limits",
+ "baseline": "same-day same-side 4h-gated cells, same tight card",
+ "source": "backend/scripts/rebuild_swing_history.py (production signal matrix, kline_4h + phantom_4h gate, swing_settlement.replay_card, 30m + 09:45 15m)",
+ "settle_contract": "swing-settle-v3",
+ "entry_window": "09:45 to 30 min before close (same as paper)",
+ "open15_coverage": 0.9998,
+ "generated": "2026-11-10T17:08:35+08:00",
+ "thin": "rules with < 5 fills: n = fills, signals = 4h-gated cards, raw = hits before the gate; no mean_r/excess",
+ "rules": {
+  "boll_breakout": {
+   "n": 503,
+   "fill": 0.624,
+   "mean_r": 0.2043,
+   "excess": 0.0087,
+   "p": 0.46
+  },
+  "breakout_new_high_60d": {
+   "n": 617,
+   "fill": 0.645,
+   "mean_r": 0.2521,
+   "excess": 0.0003,
+   "p": 0.502
+  },
+  "bullish_alignment": {
+   "n": 3879,
+   "fill": 0.635,
+   "mean_r": 0.2333,
+   "excess": 0.0326,
+   "p": 0.064
+  },
+  "connors_rsi2": {
+   "n": 11,
+   "fill": 0.55,
+   "mean_r": -0.0697,
+   "excess": -0.483,
+   "p": 0.882
+  },
+  "five_day_low_overnight": {
+   "n": 9,
+   "fill": 0.562,
+   "mean_r": -0.5903,
+   "excess": -0.5567,
+   "p": 0.912
+  },
+  "ibs_mean_reversion": {
+   "n": 1323,
+   "fill": 0.613,
+   "mean_r": 0.3094,
+   "excess": 0.0607,
+   "p": 0.035
+  },
+  "long_lower_shadow_reversal": {
+   "n": 2,
+   "signals": 3,
+   "raw": 201,
+   "thin": true
+  },
+  "low_volatility_leader": {
+   "n": 1334,
+   "fill": 0.607,
+   "mean_r": 0.2024,
+   "excess": -0.0053,
+   "p": 0.547
+  },
+  "ma_convergence_breakout": {
+   "n": 177,
+   "fill": 0.598,
+   "mean_r": -0.1026,
+   "excess": -0.2413,
+   "p": 0.963
+  },
+  "ma_golden_cross": {
+   "n": 132,
+   "fill": 0.623,
+   "mean_r": 0.2827,
+   "excess": 0.1573,
+   "p": 0.119
+  },
+  "macd_below_zero_revival": {
+   "n": 1,
+   "signals": 1,
+   "raw": 335,
+   "thin": true
+  },
+  "macd_golden": {
+   "n": 160,
+   "fill": 0.58,
+   "mean_r": 0.051,
+   "excess": -0.1122,
+   "p": 0.826
+  },
+  "mdd_multi_down_days": {
+   "n": 48,
+   "fill": 0.615,
+   "mean_r": 0.1251,
+   "excess": -0.2084,
+   "p": 0.872
+  },
+  "momentum_rsi2_pullback": {
+   "n": 2,
+   "signals": 2,
+   "raw": 577,
+   "thin": true
+  },
+  "n_day_low_reversal": {
+   "n": 0,
+   "signals": 0,
+   "raw": 52,
+   "thin": true
+  },
+  "oversold_bounce": {
+   "n": 0,
+   "signals": 0,
+   "raw": 67,
+   "thin": true
+  },
+  "oversold_reversal": {
+   "n": 0,
+   "signals": 0,
+   "raw": 17,
+   "thin": true
+  },
+  "platform_consolidation_breakout": {
+   "n": 133,
+   "fill": 0.616,
+   "mean_r": -0.3294,
+   "excess": -0.5236,
+   "p": 1.0
+  },
+  "pullback_ma20_bounce": {
+   "n": 75,
+   "fill": 0.551,
+   "mean_r": -0.0558,
+   "excess": -0.2755,
+   "p": 0.943
+  },
+  "pullback_to_support": {
+   "n": 104,
+   "fill": 0.547,
+   "mean_r": 0.3432,
+   "excess": 0.0652,
+   "p": 0.317
+  },
+  "rsi_midline_pullback": {
+   "n": 138,
+   "fill": 0.582,
+   "mean_r": 0.1943,
+   "excess": -0.103,
+   "p": 0.832
+  },
+  "strong_open": {
+   "n": 504,
+   "fill": 0.645,
+   "mean_r": 0.1042,
+   "excess": -0.0749,
+   "p": 0.857
+  },
+  "three_down_days_overnight": {
+   "n": 80,
+   "fill": 0.656,
+   "mean_r": 0.2043,
+   "excess": -0.0421,
+   "p": 0.596
+  },
+  "trend_breakout": {
+   "n": 210,
+   "fill": 0.583,
+   "mean_r": 0.2938,
+   "excess": -0.0056,
+   "p": 0.531
+  },
+  "tv_chandelier_exit": {
+   "n": 345,
+   "fill": 0.614,
+   "mean_r": 0.1995,
+   "excess": 0.0082,
+   "p": 0.46
+  },
+  "tv_halftrend": {
+   "n": 539,
+   "fill": 0.624,
+   "mean_r": 0.0403,
+   "excess": -0.1034,
+   "p": 0.972
+  },
+  "tv_phantom_shift": {
+   "n": 257,
+   "fill": 0.598,
+   "mean_r": 0.2785,
+   "excess": 0.0626,
+   "p": 0.229
+  },
+  "tv_phantom_trail": {
+   "n": 486,
+   "fill": 0.636,
+   "mean_r": 0.1485,
+   "excess": -0.0252,
+   "p": 0.676
+  },
+  "tv_smc_structure": {
+   "n": 36,
+   "fill": 0.632,
+   "mean_r": 0.2625,
+   "excess": -0.1481,
+   "p": 0.779
+  },
+  "tv_squeeze_momentum": {
+   "n": 179,
+   "fill": 0.624,
+   "mean_r": 0.057,
+   "excess": -0.0278,
+   "p": 0.58
+  },
+  "tv_supertrend": {
+   "n": 272,
+   "fill": 0.595,
+   "mean_r": 0.1616,
+   "excess": -0.0296,
+   "p": 0.621
+  },
+  "tv_ut_bot": {
+   "n": 606,
+   "fill": 0.601,
+   "mean_r": 0.0925,
+   "excess": -0.0306,
+   "p": 0.731
+  },
+  "tv_wavetrend": {
+   "n": 5,
+   "fill": 0.556,
+   "mean_r": 0.0286,
+   "excess": 0.5218,
+   "p": 0.312
+  },
+  "tv_zlsma_cross": {
+   "n": 601,
+   "fill": 0.625,
+   "mean_r": 0.3654,
+   "excess": 0.1267,
+   "p": 0.024
+  },
+  "volume_price_surge": {
+   "n": 78,
+   "fill": 0.605,
+   "mean_r": 0.0524,
+   "excess": -0.2032,
+   "p": 0.913
+  },
+  "williams_r2_reversion": {
+   "n": 394,
+   "fill": 0.601,
+   "mean_r": 0.3073,
+   "excess": 0.0008,
+   "p": 0.507
+  },
+  "tv_chandelier_exit:short": {
+   "n": 123,
+   "fill": 0.683,
+   "mean_r": -0.1545,
+   "excess": 0.036,
+   "p": 0.371
+  },
+  "tv_halftrend:short": {
+   "n": 164,
+   "fill": 0.648,
+   "mean_r": 0.2482,
+   "excess": 0.2494,
+   "p": 0.0
+  },
+  "tv_phantom_shift:short": {
+   "n": 104,
+   "fill": 0.698,
+   "mean_r": -0.3195,
+   "excess": -0.1231,
+   "p": 0.926
+  },
+  "tv_phantom_trail:short": {
+   "n": 132,
+   "fill": 0.644,
+   "mean_r": -0.1173,
+   "excess": 0.0269,
+   "p": 0.408
+  },
+  "tv_smc_structure:short": {
+   "n": 29,
+   "fill": 0.725,
+   "mean_r": -0.0254,
+   "excess": 0.293,
+   "p": 0.123
+  },
+  "tv_squeeze_momentum:short": {
+   "n": 2066,
+   "fill": 0.712,
+   "mean_r": -0.16,
+   "excess": 0.0031,
+   "p": 0.398
+  },
+  "tv_supertrend:short": {
+   "n": 115,
+   "fill": 0.742,
+   "mean_r": -0.1851,
+   "excess": -0.0291,
+   "p": 0.65
+  },
+  "tv_ut_bot:short": {
+   "n": 146,
+   "fill": 0.619,
+   "mean_r": -0.0142,
+   "excess": 0.124,
+   "p": 0.116
+  },
+  "tv_wavetrend:short": {
+   "n": 0,
+   "signals": 2,
+   "raw": 583,
+   "thin": true
+  },
+  "tv_zlsma_cross:short": {
+   "n": 164,
+   "fill": 0.646,
+   "mean_r": -0.1686,
+   "excess": -0.0128,
+   "p": 0.558
+  }
+ }
+}
